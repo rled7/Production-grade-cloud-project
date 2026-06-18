@@ -1,0 +1,12 @@
+{
+  "name": "ecs-benchmark-gui",
+  "version": "1.0.0",
+  "description": "Web dashboard for the multi-language ECS benchmark API (login, data CRUD, cross-language latency compare)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

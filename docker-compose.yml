@@ -182,5 +182,29 @@ services:
       redis:
         condition: service_healthy
 
+  # Web dashboard. Serves the static SPA and reverse-proxies /api/<lang>/* to
+  # each backend (same origin -> no CORS; the API key is injected server-side).
+  # Open http://localhost:8080 once the stack is up.
+  gui:
+    build: ./apps/gui
+    environment:
+      GUI_PORT: "8080"
+      API_KEY: "local-dev-key"
+      TARGET_JS: "http://js:8080"
+      TARGET_PYTHON: "http://python:8080"
+      TARGET_C: "http://c:8080"
+      TARGET_CPP: "http://cpp:8080"
+    ports:
+      - "8080:8080"
+    depends_on:
+      js:
+        condition: service_started
+      python:
+        condition: service_started
+      c:
+        condition: service_started
+      cpp:
+        condition: service_started
+
 volumes:
   pgdata:
