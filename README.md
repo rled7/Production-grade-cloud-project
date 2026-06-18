@@ -225,6 +225,36 @@ docker compose down                 # add -v to drop the Postgres volume too
 
 Port map: 8081 = JS, 8082 = Python, 8083 = C, 8084 = C++. Postgres on 5432, Redis on 6379. All four apps share the same Postgres database and the same Redis instance, so rows you create through one language are immediately visible to the others. Each app runs `CREATE TABLE IF NOT EXISTS` on startup, so no manual migration step is needed.
 
+### Web dashboard (`apps/gui`)
+
+A small dashboard sits in front of the four backends so you can drive the API
+from a browser instead of `curl`. It serves a static single-page app and acts
+as a **same-origin reverse proxy** for `/api/<lang>/*`, so the browser never
+deals with CORS and never holds the service API key (the proxy injects
+`X-API-Key` server-side and relays the `session` cookie — which is valid against
+all four backends since they share `JWT_SECRET`).
+
+It surfaces the product's core flows:
+
+- live `/health` status for all four runtimes,
+- log in / log out (`/api/<lang>/auth/*`),
+- create and list rows through any chosen backend, with the `db` vs `cache`
+  source badge straight from the response,
+- a **cross-language latency comparison** that fires N `GET /data` requests at
+  each runtime and ranks them by average / p95 latency.
+
+```bash
+# With the stack already up (docker compose or native):
+docker compose up gui          # in the compose stack -> http://localhost:8080
+
+# Or natively (Node 20+), pointing at the per-language dev ports:
+cd apps/gui && npm install
+GUI_PORT=3000 API_KEY=local-dev-key node server.js   # -> http://localhost:3000
+```
+
+Targets are configurable via `TARGET_JS` / `TARGET_PYTHON` / `TARGET_C` /
+`TARGET_CPP` (defaults: `http://127.0.0.1:8081..8084` for the native dev ports).
+
 ### Native path — running a single service without Docker
 
 Useful when iterating on one language. Start Postgres and Redis manually,

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Polyglot API Console</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">◧◧</span>
+      <div>
+        <h1>Polyglot API Console</h1>
+        <p class="subtitle">One REST contract &middot; four runtimes &middot; shared Postgres + Redis</p>
+      </div>
+    </div>
+    <div class="session" id="session">
+      <span class="session-anon" id="sessionAnon">Not signed in</span>
+      <div class="session-user hidden" id="sessionUser">
+        <span class="avatar" id="avatar">A</span>
+        <div class="session-meta">
+          <span id="sessionEmail">admin@local</span>
+          <span class="roles" id="sessionRoles"></span>
+        </div>
+        <button class="btn ghost" id="logoutBtn">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <main class="grid">
+    <!-- Service health -->
+    <section class="card span-2">
+      <div class="card-head">
+        <h2>Service health</h2>
+        <span class="hint">live &middot; polled every 4s</span>
+      </div>
+      <div class="services" id="services"></div>
+    </section>
+
+    <!-- Login -->
+    <section class="card" id="loginCard">
+      <div class="card-head"><h2>Sign in</h2></div>
+      <p class="muted">Authenticates against the selected backend (<code>POST /api/&lt;lang&gt;/auth/login</code>). The signed session cookie is valid across all four.</p>
+      <form id="loginForm" class="form">
+        <label>Email
+          <input type="email" id="email" value="admin@local" autocomplete="username" />
+        </label>
+        <label>Password
+          <input type="password" id="password" value="supersecret" autocomplete="current-password" />
+        </label>
+        <label>Backend
+          <select id="loginLang"></select>
+        </label>
+        <button class="btn primary" type="submit" id="loginBtn">Log in</button>
+      </form>
+    </section>
+
+    <!-- Data -->
+    <section class="card span-2" id="dataCard">
+      <div class="card-head">
+        <h2>Data</h2>
+        <div class="lang-tabs" id="dataLangTabs"></div>
+      </div>
+      <form id="createForm" class="row-form">
+        <input type="text" id="content" placeholder="New row content, e.g. hello world" />
+        <button class="btn primary" type="submit" id="createBtn">Add row</button>
+        <button class="btn" type="button" id="refreshBtn">Refresh</button>
+      </form>
+      <div class="data-meta">
+        <span id="dataSource" class="badge hidden"></span>
+        <span id="dataCount" class="muted"></span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th class="num">ID</th><th>Content</th><th>Created</th></tr></thead>
+          <tbody id="dataBody"><tr><td colspan="3" class="empty">Sign in to load data.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Benchmark -->
+    <section class="card span-3" id="benchCard">
+      <div class="card-head">
+        <h2>Cross-language latency compare</h2>
+        <span class="hint">GET <code>/data</code> via each runtime, measured at the browser</span>
+      </div>
+      <form id="benchForm" class="row-form">
+        <label class="inline">Requests / language
+          <input type="number" id="benchN" value="30" min="1" max="500" />
+        </label>
+        <button class="btn primary" type="submit" id="benchBtn">Run comparison</button>
+        <span class="muted" id="benchStatus"></span>
+      </form>
+      <div class="bench" id="benchResults"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>API key is injected server-side by the dashboard proxy &mdash; the browser only holds the <code>session</code> cookie.</span>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>

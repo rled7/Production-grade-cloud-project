@@ -9,11 +9,23 @@ captures non-obvious, durable caveats for running it in the Cursor Cloud VM.
 
 ### Environment model
 - The dev stack is run **natively** (no Docker in this VM). The startup update
-  script only refreshes language deps: `npm ci` (`apps/js`) and a Python venv at
-  `apps/python/.venv`. System packages (postgresql-16, redis, `libpq-dev`,
-  `libhiredis-dev` incl. `hiredis_ssl`, `libpqxx-dev`, `libgtest-dev`,
-  `libasio-dev`, `libssl-dev`, `cmake`, `pkg-config`, `clang-format`) are baked
-  into the VM snapshot and are NOT reinstalled on startup.
+  script only refreshes language deps: `npm ci` (`apps/js` and `apps/gui`) and a
+  Python venv at `apps/python/.venv`. System packages (postgresql-16, redis,
+  `libpq-dev`, `libhiredis-dev` incl. `hiredis_ssl`, `libpqxx-dev`,
+  `libgtest-dev`, `libasio-dev`, `libssl-dev`, `cmake`, `pkg-config`,
+  `clang-format`) are baked into the VM snapshot and are NOT reinstalled on
+  startup.
+
+### Web dashboard (`apps/gui`)
+- `apps/gui` is a Node/Express dashboard that serves a static SPA and
+  reverse-proxies `/api/<lang>/*` to the four backends (same origin -> no CORS;
+  the API key is injected server-side and the `session` cookie relayed). Run it
+  natively with `GUI_PORT=3000 API_KEY=local-dev-key node apps/gui/server.js`
+  (defaults proxy to the native dev ports 8081-8084). It needs the four backends
+  + Postgres + Redis already running. See README "Web dashboard" for details.
+- It has no automated tests or linter of its own; validate it by loading
+  http://localhost:3000 and exercising login / add-row / language tabs /
+  benchmark.
 
 ### Services must be started manually (not in the update script)
 Postgres and Redis do not auto-start. At the beginning of a session run:
